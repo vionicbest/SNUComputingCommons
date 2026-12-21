@@ -5,7 +5,6 @@
   let name = '';
   let pn = '';
   let email = '';
-  let result = null;
   let email_regex = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
   let pn_regex = /^[0-9]{3}[-]+[0-9]{4}[-]+[0-9]{4}$/;
   let isNameError = false;
@@ -28,29 +27,31 @@
     isEmailError = !email_regex.test(email);
   }
 
+  let submitting = false;
+  let submitError = '';
+
   async function donate () {
     checkName();
     checkPhoneNumber();
     checkEmail();
-    if (isNameError || isPnError || isEmailError) {
-      console.log('error');
+    if (isNameError || isPnError || isEmailError || submitting) {
       return;
     }
-    goto("/thanks");
-    const res = await fetch('https://computingcommons.snu.ac.kr:8000/update_sheet/', {
-      method: 'POST',
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        pn: pn,
-      })
-    })
-    const json = await res.json()
-    result = JSON.stringify(json)
-    console.log(result)
+    submitting = true;
+    submitError = '';
+    try {
+      const res = await fetch(`${base}/api/donate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, pn })
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      goto(`${base}/thanks`);
+    } catch (e) {
+      submitError = '전송에 실패했습니다. 잠시 후 다시 시도하시거나 전화로 문의해 주세요.';
+    } finally {
+      submitting = false;
+    }
   }
 </script>
 
@@ -111,9 +112,12 @@
                     {#if isEmailError}
                     <div class='err emailtext'>이메일 양식이 올바르지 않습니다.</div>
                     {/if}
+                  {#if submitError}
+                  <div class='err'>{submitError}</div>
+                  {/if}
                   </div>
                   <div class='sendButtonWrapper'>
-                    <button on:click={donate}>
+                    <button on:click={donate} disabled={submitting}>
                       <img src='{base}/images/p11_button.png' alt='sendButton'/>
                     </button>
                   </div>
@@ -345,9 +349,12 @@
                     {#if isEmailError}
                     <div class='err emailtext'>이메일 양식이 올바르지 않습니다.</div>
                     {/if}
+                  {#if submitError}
+                  <div class='err'>{submitError}</div>
+                  {/if}
                   </div>
                   <div class='sendButtonWrapper'>
-                    <button on:click={donate}>
+                    <button on:click={donate} disabled={submitting}>
                       <img src='{base}/images/p11_button.png' alt='sendButton'/>
                     </button>
                   </div>
@@ -572,10 +579,13 @@
                       {#if isEmailError}
                       <div class='err emailtext'>이메일 양식이 올바르지 않습니다.</div>
                       {/if}
+                    {#if submitError}
+                    <div class='err'>{submitError}</div>
+                    {/if}
                     </div>
                   </div>
                   <div class='sendButtonWrapper'>
-                    <button on:click={donate}>
+                    <button on:click={donate} disabled={submitting}>
                       <img src='{base}/images/p11_button.png' alt='sendButton'/>
                     </button>
                   </div>

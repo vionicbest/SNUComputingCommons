@@ -1,38 +1,83 @@
-# create-svelte
+# SNU Computing Commons 웹사이트
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/master/packages/create-svelte).
+https://computingcommons.snu.ac.kr — 서울대학교 컴퓨팅 커먼즈 소개 및 기부 안내 사이트.
 
-## Creating a project
+- SvelteKit 1 + `@sveltejs/adapter-node` (Node 서버 하나로 동작)
+- 페이지: `/` (소개), `/donate` (기부 신청 폼), `/thanks` (신청 완료)
+- 기부 신청 API: `POST /api/donate` → Google 시트에 한 줄 추가 + 서버 로컬 백업 파일에 기록
+  - 코드: `src/routes/api/donate/+server.ts`, `src/lib/server/donations.ts`
+  - 시트 열 순서: `신청시각(KST) | 이름 | 전화번호 | 이메일`
+- 프로세스 관리: pm2 (`ecosystem.config.cjs`), 앞단: nginx + Let's Encrypt (`deploy/nginx-computingcommons.conf`)
 
-If you're seeing this, you've probably already done this step. Congrats!
+## 로컬 개발
 
 ```bash
-# create a new project in the current directory
-npm create svelte@latest
-
-# create a new project in my-app
-npm create svelte@latest my-app
+npm ci
+npm run dev        # http://localhost:5173
 ```
 
-## Developing
+## 서버 배포 (Ubuntu 기준)
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
+### 1. 준비물
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+# Node.js 20 이상 (예: NodeSource)
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs nginx certbot python3-certbot-nginx git
 ```
+- 도메인 `computingcommons.snu.ac.kr` 의 DNS(A 레코드)가 새 서버 IP를 가리켜야 합니다 (학교 정보화본부 요청 필요할 수 있음).
+- 방화벽은 80, 443만 열면 됩니다. (예전 `:8000` 백엔드는 더 이상 쓰지 않습니다.)
 
-## Building
-
-To create a production version of your app:
-
+### 2. 코드 받고 빌드
 ```bash
+git clone https://github.com/vionicbest/SNUComputingCommons.git
+cd SNUComputingCommons
+npm ci
 npm run build
+cp .env.example .env   # 값 채우기 (아래 3번)
 ```
 
-You can preview the production build with `npm run preview`.
+### 3. Google 시트 연동
+1. [Google Cloud Console](https://console.cloud.google.com/)에서 프로젝트 생성 → **Google Sheets API** 사용 설정
+2. IAM → 서비스 계정 생성 → 키 추가 → JSON 다운로드
+3. 키 파일을 서버의 저장소 밖에 두기:
+   ```bash
+   sudo mkdir -p /etc/computingcommons
+   sudo mv service-account.json /etc/computingcommons/
+   sudo chown $USER /etc/computingcommons/service-account.json
+   chmod 600 /etc/computingcommons/service-account.json
+   ```
+4. 기록할 구글 시트에서 **공유 → 서비스 계정 이메일(`...@...iam.gserviceaccount.com`)을 편집자로 추가**
+5. `.env`에 `GOOGLE_SHEET_ID`(시트 주소 그대로 가능), `GOOGLE_SHEET_RANGE`(탭 이름), `GOOGLE_SERVICE_ACCOUNT_FILE` 입력
 
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+시트를 아직 연결하지 않아도 사이트는 정상 동작하며, 신청 내역은 `data/donations.jsonl`에 쌓입니다.
+(`synced: "no"`인 줄은 시트에 들어가지 않은 신청 → 연동 후 시트에 직접 옮겨 주세요.)
+
+### 4. 실행 (pm2)
+```bash
+npx pm2 start ecosystem.config.cjs
+npx pm2 save
+npx pm2 startup      # 출력되는 sudo 명령을 그대로 실행 → 재부팅 시 자동 시작
+curl -I http://127.0.0.1:3000   # 200 이면 OK
+```
+
+### 5. nginx + HTTPS
+```bash
+sudo cp deploy/nginx-computingcommons.conf /etc/nginx/sites-available/computingcommons
+sudo ln -s /etc/nginx/sites-available/computingcommons /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d computingcommons.snu.ac.kr
+```
+
+### 업데이트 배포
+```bash
+git pull
+npm ci
+npm run build
+npx pm2 restart computingcommons
+```
+
+### 점검
+- 로그: `npx pm2 logs computingcommons`
+- 기부 폼 테스트 후 시트에 줄이 추가되는지, `data/donations.jsonl`에 기록되는지 확인
+- `data/donations.jsonl`에는 개인정보(이름·전화번호·이메일)가 들어 있으므로 외부에 노출되지 않게 관리하세요.

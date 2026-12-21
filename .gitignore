@@ -8,3 +8,8 @@ node_modules
 !.env.example
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# 배포/복구 관련
+src.zip
+data/
+*service-account*.json
