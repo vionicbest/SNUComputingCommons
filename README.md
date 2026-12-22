@@ -61,13 +61,27 @@ curl -I http://127.0.0.1:3000   # 200 이면 OK
 ```
 
 ### 5. nginx + HTTPS
-```bash
-sudo cp deploy/nginx-computingcommons.conf /etc/nginx/sites-available/computingcommons
-sudo ln -s /etc/nginx/sites-available/computingcommons /etc/nginx/sites-enabled/
-sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d computingcommons.snu.ac.kr
-```
+학교 정책상 80·443 포트는 **웹 취약점 점검(WSCAN) 통과 후** 외부에 열립니다.
+`deploy/` 의 nginx 설정은 WSCAN 조치 가이드 항목(보안 헤더, 서버 버전 숨김, GET/POST 외 메소드 차단,
+Host 헤더 검증, 캐시 통제, HTTPS 강제)을 반영해 두었습니다.
+
+1. 인증서 준비: 학교/상용 인증서 또는 Let's Encrypt
+   - 파일을 `/etc/ssl/computingcommons/fullchain.pem`, `privkey.pem` 에 두거나, 설정 파일의 경로를 바꿉니다.
+   - 도메인 확인을 파일로 하는 경우 `static/.well-known/pki-validation/` 에 넣고 빌드하면 됩니다.
+   - Let's Encrypt(HTTP 인증)는 80 포트가 외부에 열려 있어야 하므로, 포트가 닫혀 있으면 학교 인증서를 문의하세요.
+2. 설치
+   ```bash
+   sudo cp deploy/nginx-security-headers.conf /etc/nginx/snippets/computingcommons-headers.conf
+   sudo cp deploy/nginx-computingcommons.conf /etc/nginx/sites-available/computingcommons
+   sudo ln -s /etc/nginx/sites-available/computingcommons /etc/nginx/sites-enabled/
+   sudo rm -f /etc/nginx/sites-enabled/default
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+3. 확인
+   ```bash
+   curl -sI https://computingcommons.snu.ac.kr/ | grep -iE "server|x-frame|nosniff|xss|referrer|cache|pragma|content-security"
+   curl -s -o /dev/null -w "%{http_code}\n" -X OPTIONS https://computingcommons.snu.ac.kr/   # 403 이어야 함
+   ```
 
 ### 업데이트 배포
 ```bash

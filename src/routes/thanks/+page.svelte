@@ -520,6 +520,10 @@
         align-items: center;
         gap: 10px;
       }
+      /* 좁은 휴대폰 화면에서 가로로 넘치지 않도록 */
+      .info {
+        max-width: 100%;
+      }
     </style>
   {/if}
 </MediaQuery>

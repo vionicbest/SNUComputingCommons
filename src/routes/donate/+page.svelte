@@ -527,6 +527,13 @@
         background-color: transparent;
         outline: none;
       }
+      /* 좁은 태블릿 화면에서 가로로 넘치지 않도록 */
+      .info {
+        max-width: calc(100vw - 32px);
+      }
+      .info > *, .inputField {
+        max-width: 100%;
+      }
     </style>
   {/if}
 </MediaQuery>

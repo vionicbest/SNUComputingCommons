@@ -115,10 +115,11 @@
     </div>
   </div><style nonce="%sveltekit.nonce%">
     @font-face {
-      font-family: 'Pretendard Light';
+      font-family: 'Pretendard';
       font-style: normal;
       font-weight: 400;
-      src: url('%sveltekit.base%/fonts/Pretendard-Light.ttf') format('ttf');
+      font-display: swap;
+      src: url('/fonts/Pretendard-Light.ttf') format('truetype');
     }
     .page {
       display: flex;
@@ -233,7 +234,7 @@
       height: 120px;
     }
     .blocks > a > img {
-      margin: 50px;
+      margin: 50px min(50px, 2.5vw);
     }
     .blocks > a > img:hover {
       opacity: 0.5;
@@ -314,10 +315,11 @@
 	</div>
   <style nonce="%sveltekit.nonce%">
     @font-face {
-      font-family: 'Pretendard Light';
+      font-family: 'Pretendard';
       font-style: normal;
       font-weight: 400;
-      src: url('%sveltekit.base%/fonts/Pretendard-Light.ttf') format('ttf');
+      font-display: swap;
+      src: url('/fonts/Pretendard-Light.ttf') format('truetype');
     }
     .page {
       display: flex;
@@ -389,6 +391,7 @@
     }
     .body > div > img {
       width: 600px;
+      max-width: 70vw;
     }
     .body > button {
       border: none;
@@ -434,9 +437,16 @@
       align-items: center;
       height: 120px;
     }
+    .blocks > a {
+      flex: 0 1 auto;
+      min-width: 0;
+      margin: 30px min(30px, 1.5vw);
+    }
     .blocks > a > img {
-      margin: 30px;
-      height: 80px;
+      display: block;
+      height: auto;
+      max-height: 80px;
+      max-width: 100%;
     }
     .blocks > a > img:hover {
       opacity: 0.5;
@@ -515,10 +525,11 @@
 
   <style nonce="%sveltekit.nonce%">
     @font-face {
-      font-family: 'Pretendard Light';
+      font-family: 'Pretendard';
       font-style: normal;
       font-weight: 400;
-      src: url('%sveltekit.base%/fonts/Pretendard-Light.ttf') format('ttf');
+      font-display: swap;
+      src: url('/fonts/Pretendard-Light.ttf') format('truetype');
     }
     .page {
       display: flex;
@@ -620,7 +631,7 @@
     }
     .blocks > a > img {
       height: 37px;
-      margin: 12px;
+      margin: 12px min(12px, 1.5vw);
     }
     .blocks > a > img:hover {
       opacity: 0.5;

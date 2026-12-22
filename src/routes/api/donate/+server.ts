@@ -19,7 +19,11 @@ function rateLimited(ip: string): boolean {
 	return recent.length > LIMIT;
 }
 
-export const POST: RequestHandler = async ({ request, getClientAddress }) => {
+export const POST: RequestHandler = async ({ request, url, getClientAddress }) => {
+	// 다른 사이트에서 보낸 요청 차단 (CSRF 방지). 배포 시 .env 의 ORIGIN 이 실제 도메인과 같아야 한다.
+	const origin = request.headers.get('origin');
+	if (origin !== url.origin) throw error(403, '허용되지 않은 요청입니다.');
+
 	if (rateLimited(getClientAddress())) throw error(429, '잠시 후 다시 시도해 주세요.');
 
 	let body: Record<string, unknown>;
