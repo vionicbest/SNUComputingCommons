@@ -1,0 +1,549 @@
+@font-face {
+  font-family: 'HakgyoansimBareonbatangB';
+  src: url("/fonts/HakgyoansimBareonbatangB.ttf") format("truetype");
+  font-style: normal;
+}
+
+.route-donate {
+  display: contents;
+}
+
+@media (min-width: 1281px) {
+  .route-donate .page {
+    display: flex;
+    width: 100%;
+    background-size: cover;
+    height: 1080px;
+    margin: auto;
+    padding: 0;
+    justify-content: center;
+    flex-direction: column;
+    font-family: 'HakgyoansimBareonbatangB';
+  }
+
+  .route-donate .main {
+    display: flex;
+    width: 100%;
+    height: 960px;
+    flex-direction: column;
+    background-image: URL("/images/second_background.png");
+  }
+
+  .route-donate .head {
+    display: flex;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .route-donate .head .child {
+    flex: 1;
+  }
+
+  .route-donate .logo {
+    display: flex;
+    padding: 20px;
+    align-self: center;
+  }
+
+  .route-donate .logo > img {
+    width: 402px;
+    height: 73px;
+  }
+
+  .route-donate .title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .route-donate .title > img {
+    width: 335px;
+    height: 50px;
+  }
+
+  .route-donate .body {
+    display: flex;
+    height: 760px;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .route-donate .center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 920px;
+  }
+
+  .route-donate .info {
+    display: flex;
+    width: 1080px;
+    height: 540px;
+    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .route-donate .desc {
+    display: flex;
+    flex: 5;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+  }
+
+  .route-donate .contact {
+    display: flex;
+    flex: 2;
+    background-color: rgba(255, 255, 255, 1);
+  }
+
+  .route-donate .pn {
+    display: flex;
+    flex: 3;
+    color: black;
+    justify-content: flex-end;
+    align-items: center;
+    font-size: 16px;
+    padding: 0px 10px 0px 0px;
+  }
+
+  .route-donate .name {
+    display: flex;
+    flex: 6;
+    color: black;
+    font-size: 16px;
+    align-items: center;
+    padding: 0px 0px 0px 10px;
+  }
+
+  .route-donate .inputFieldWrapper {
+    display: flex;
+    flex: 20;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .route-donate .inputField {
+    display: flex;
+    flex-direction: column;
+    width: 720px;
+    height: 300px;
+  }
+
+  .route-donate .inputContainer {
+    display: flex;
+    flex-direction: column;
+    flex: 3;
+    padding: 8px 0px 8px 0px;
+  }
+
+  .route-donate .inputContainer .in {
+    display: flex;
+    flex: 1;
+    align-items: center;
+  }
+
+  .route-donate .inputContainer .err {
+    color: #ec0000;
+    padding: 0 0 0 12.5%;
+  }
+
+  .route-donate .label {
+    display: flex;
+    flex: 1;
+    font-size: 18px;
+  }
+
+  .route-donate .field {
+    display: flex;
+    flex: 7;
+    font-size: 25px;
+    padding: 5px;
+    border: none;
+    background-color: rgb(255, 255, 255, 0.6);
+  }
+
+  .route-donate .sendButtonWrapper {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .route-donate .sendButtonWrapper > button > img:hover {
+    opacity: 0.5;
+    cursor: pointer;
+  }
+
+  .route-donate .sendButtonWrapper > button {
+    border: none;
+    background-color: transparent;
+    outline: none;
+  }
+}
+
+@media (min-width: 481px) and (max-width: 1280px) {
+  .route-donate .page {
+    display: flex;
+    width: 100%;
+    background-size: cover;
+    height: 1080px;
+    margin: auto;
+    padding: 0;
+    justify-content: center;
+    flex-direction: column;
+    font-family: 'HakgyoansimBareonbatangB';
+  }
+
+  .route-donate .main {
+    display: flex;
+    width: 100%;
+    height: 960px;
+    flex-direction: column;
+    background-image: URL("/images/second_background.png");
+  }
+
+  .route-donate .head {
+    display: flex;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .route-donate .head .child {
+    flex: 1;
+  }
+
+  .route-donate .logo {
+    display: flex;
+    padding: 20px;
+    align-self: center;
+  }
+
+  .route-donate .logo > img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .route-donate .title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .route-donate .title > img {
+    width: 335px;
+    height: 50px;
+  }
+
+  .route-donate .body {
+    display: flex;
+    height: 760px;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .route-donate .center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 920px;
+  }
+
+  .route-donate .info {
+    display: flex;
+    width: 1080px;
+    height: 540px;
+    flex-direction: column;
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .route-donate .desc {
+    display: flex;
+    flex: 5;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+  }
+
+  .route-donate .contact {
+    display: flex;
+    flex: 2;
+    background-color: rgba(255, 255, 255, 1);
+  }
+
+  .route-donate .pn {
+    display: flex;
+    flex: 3;
+    color: black;
+    justify-content: flex-end;
+    align-items: center;
+    font-size: 16px;
+    padding: 0px 10px 0px 0px;
+  }
+
+  .route-donate .name {
+    display: flex;
+    flex: 6;
+    color: black;
+    font-size: 16px;
+    align-items: center;
+    padding: 0px 0px 0px 10px;
+  }
+
+  .route-donate .inputFieldWrapper {
+    display: flex;
+    flex: 20;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .route-donate .inputField {
+    display: flex;
+    flex-direction: column;
+    width: 720px;
+    height: 300px;
+  }
+
+  .route-donate .inputContainer {
+    display: flex;
+    flex-direction: column;
+    flex: 3;
+    padding: 8px 0px 8px 0px;
+  }
+
+  .route-donate .inputContainer .in {
+    display: flex;
+    flex: 1;
+    align-items: center;
+  }
+
+  .route-donate .inputContainer .err {
+    color: #ec0000;
+    padding: 0 0 0 12.5%;
+  }
+
+  .route-donate .label {
+    display: flex;
+    flex: 1;
+    font-size: 18px;
+  }
+
+  .route-donate .field {
+    display: flex;
+    flex: 7;
+    font-size: 25px;
+    padding: 5px;
+    border: none;
+    background-color: rgb(255, 255, 255, 0.6);
+  }
+
+  .route-donate .sendButtonWrapper {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .route-donate .sendButtonWrapper > button > img:hover {
+    opacity: 0.5;
+    cursor: pointer;
+  }
+
+  .route-donate .sendButtonWrapper > button {
+    border: none;
+    background-color: transparent;
+    outline: none;
+  }
+
+  /* 좁은 태블릿 화면에서 가로로 넘치지 않도록 */
+  .route-donate .info {
+    max-width: calc(100vw - 32px);
+  }
+
+  .route-donate .info > *,
+  .route-donate .inputField {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .route-donate .page {
+    display: flex;
+    width: 100%;
+    background-size: cover;
+    margin: auto;
+    padding: 0;
+    justify-content: center;
+    flex-direction: column;
+    font-family: 'HakgyoansimBareonbatangB';
+  }
+
+  .route-donate .main {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    background-image: URL("/images/second_background.png");
+    height: calc(100vh - 85px);
+  }
+
+  .route-donate .head {
+    padding: 20px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .route-donate .head .child {
+    height: 35px;
+    flex: 1;
+  }
+
+  .route-donate .logo {
+    height: 100%;
+    display: flex;
+    align-self: center;
+  }
+
+  .route-donate .title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .route-donate .title > img {
+    height: 32px;
+  }
+
+  .route-donate .body {
+    display: flex;
+    min-height: 560px;
+    flex: 1;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .route-donate .center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .route-donate .info {
+    width: 285px;
+    height: 370px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+
+  .route-donate .desc {
+    width: 250px;
+    height: 30px;
+    display: flex;
+    flex: 5;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .route-donate .contact {
+    display: flex;
+    flex-direction: column;
+    flex: 2;
+  }
+
+  .route-donate .pn {
+    display: flex;
+    flex: 3;
+    color: black;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    padding: 0px 10px 0px 0px;
+  }
+
+  .route-donate .name {
+    display: flex;
+    flex: 6;
+    color: black;
+    font-size: 9px;
+    align-items: center;
+    padding: 0px 0px 0px 10px;
+  }
+
+  .route-donate .inputFieldWrapper {
+    display: flex;
+    flex: 20;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .route-donate .inputField {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .route-donate .inputContainer {
+    display: flex;
+    flex-direction: column;
+    row-gap: 15px;
+    flex: 3;
+  }
+
+  .route-donate .inputContainer .in {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .route-donate .inputContainer .err {
+    color: #ec0000;
+    font-size: 12px;
+    padding: 5px 0px 0px 0px;
+  }
+
+  .route-donate .label {
+    display: flex;
+    flex: 1;
+    font-size: 13px;
+  }
+
+  .route-donate .field {
+    width: 240px;
+    height: 25px;
+    display: flex;
+    flex: 7;
+    font-size: 17px;
+    padding: 5px;
+    border: none;
+    background-color: rgb(255, 255, 255, 0.6);
+  }
+
+  .route-donate .sendButtonWrapper {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+  }
+
+  .route-donate .sendButtonWrapper > button > img {
+    width: 120px;
+    height: 30px;
+  }
+
+  .route-donate .sendButtonWrapper > button > img:hover {
+    opacity: 0.5;
+    cursor: pointer;
+  }
+
+  .route-donate .sendButtonWrapper > button {
+    border: none;
+    background-color: transparent;
+    outline: none;
+  }
+}

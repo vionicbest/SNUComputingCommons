@@ -22,7 +22,7 @@ npm run dev        # http://localhost:5173
 ```bash
 # Node.js 20 이상 (예: NodeSource)
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt-get install -y nodejs nginx certbot python3-certbot-nginx git
+sudo apt-get install -y nodejs nginx certbot python3-certbot-nginx git libnginx-mod-http-headers-more-filter
 ```
 - 도메인 `computingcommons.snu.ac.kr` 의 DNS(A 레코드)가 새 서버 IP를 가리켜야 합니다 (학교 정보화본부 요청 필요할 수 있음).
 - 방화벽은 80, 443만 열면 됩니다. (예전 `:8000` 백엔드는 더 이상 쓰지 않습니다.)
@@ -90,6 +90,16 @@ npm ci
 npm run build
 npx pm2 restart computingcommons
 ```
+
+### WSCAN 지적 사항 한 번에 적용
+CSP `'unsafe-inline'`, `Server` 헤더, EC 256비트 인증서 키 지적을 서버에 적용하는 스크립트입니다.
+pm2를 실행하는 계정으로, `sudo` 없이 실행합니다(필요한 곳에서 sudo 비밀번호를 묻습니다).
+```bash
+git pull
+bash deploy/wscan-fix.sh
+```
+- 앱 빌드·재시작 → nginx 모듈 설치·설정 교체 → 인증서를 RSA 2048비트로 재발급(이미 RSA면 건너뜀) → 실제 주소 확인 순서로 진행하고, 항목별로 `[통과]`/`[실패]`를 출력합니다.
+- 기존 nginx 설정은 `~/computingcommons-nginx-backup-날짜-시각/`에 백업되고, `nginx -t`가 실패하면 자동으로 되돌립니다. 지금 쓰는 인증서 경로는 새 설정에도 유지됩니다.
 
 ### 점검
 - 로그: `npx pm2 logs computingcommons`
