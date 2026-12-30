@@ -17,6 +17,7 @@ DOMAIN=computingcommons.snu.ac.kr
 SSL_DIR=/etc/ssl/computingcommons          # nginx 가 읽는 fullchain.pem, privkey.pem 자리
 SCHOOL_DIR=$SSL_DIR/school                 # 실제 폴더 school-날짜-시각 을 가리키는 링크
 LE_DIR=/etc/letsencrypt/live/$DOMAIN
+SAVED=$SSL_DIR/last-download.zip           # 설치에 실패하면 주소를 다시 치지 않도록 남기고, 성공하면 지운다
 SELF=/usr/local/sbin/cert.sh
 UNIT_DIR=/etc/systemd/system
 SWITCH_DAYS=7                              # 학교 인증서가 이만큼 남으면 예비로 전환
@@ -103,36 +104,56 @@ check_layout() {
   done
 }
 
+need_7z() {
+  Z=$(command -v 7z || command -v 7zz || true)
+  [ -z "$Z" ] || return 0
+  step "Installing 7z"
+  (umask 022; apt-get update -qq; apt-get install -y -qq p7zip-full || apt-get install -y -qq 7zip)
+  Z=$(command -v 7z || command -v 7zz) || die "7z is missing"
+}
+
+unzip_with() { # unzip_with ZIP DIR PASSWORD. 암호가 없는 zip 은 PASSWORD 와 상관없이 풀린다.
+  rm -rf "$2"
+  mkdir -p "$2"
+  # 비밀번호가 잠깐 ps 에 보이지만 이 서버에는 관리자 계정만 있다.
+  "$Z" x -y -p"$3" -o"$2" "$1" > "$TMP/unzip" 2>&1 < /dev/null && return 0
+  rm -rf "$2"
+  return 1
+}
+unzip_keypw() { unzip_with "$1" "$2" "$KEYPW"; }
+
 unpack() { # unpack SOURCE -> $TMP/files
-  mkdir -p "$TMP/files"
+  local pw='' try ok='' inner depth
   if [ -d "$1" ]; then
+    mkdir -p "$TMP/files"
     cp -r "$1/." "$TMP/files/"
-    return
+  else
+    [ -f "$1" ] || die "File not found: $1"
+    [ "$(head -c 2 "$1")" = PK ] || die "This is not a zip file. The address may be wrong or needs a browser."
+    need_7z
+    for try in 1 2 3; do
+      read -rsp "Zip password (6 digits, hidden): " pw; echo
+      if unzip_with "$1" "$TMP/files" "$pw"; then ok=1; break; fi
+      echo "Could not open it. Check the password."
+    done
+    [ -n "$ok" ] || die "Zip was not opened."
   fi
-  [ -f "$1" ] || die "File not found: $1"
-  [ "$(head -c 2 "$1")" = PK ] || die "This is not a zip file. The address may be wrong or needs a browser."
-  local z
-  z=$(command -v 7z || command -v 7zz || true)
-  if [ -z "$z" ]; then
-    step "Installing 7z"
-    (umask 022; apt-get update -qq; apt-get install -y -qq p7zip-full || apt-get install -y -qq 7zip)
-    z=$(command -v 7z || command -v 7zz) || die "7z is missing"
-  fi
-  local pw try
-  for try in 1 2 3; do
-    read -rsp "Zip password (6 digits, hidden): " pw; echo
-    # 비밀번호를 명령줄 인자로 넘기면 ps 에 보이지만, 이 서버의 관리자만 볼 수 있고 순간이다.
-    if "$z" x -y -p"$pw" -o"$TMP/files" "$1" > "$TMP/unzip" 2>&1; then return; fi
-    echo "Could not open it. Check the password."
-    find "$TMP/files" -mindepth 1 -delete
+  # 유서트 zip 안에는 pem, crt, pfx, jks 별로 zip 이 또 들어 있다. (jks 는 nginx 에서 쓰지 않는다)
+  for depth in 1 2 3; do
+    while IFS= read -r -d '' inner <&3; do
+      need_7z
+      unzip_with "$inner" "$inner.d" "$pw" \
+        || with_password "$(basename "$inner")" unzip_keypw "$inner" "$inner.d" \
+        || echo "Skipped: $(basename "$inner")"
+      mv "$inner" "$inner.done"
+    done 3< <(find "$TMP/files" -type f -iname '*.zip' ! -iname '*jks*' -print0)
   done
-  die "Zip was not opened."
 }
 
 # 폴더 안의 파일 이름에 기대지 않고 PEM 조각을 모두 모아, 도메인에 맞는 인증서와 그 짝인 개인키를 찾는다.
 collect() {
   mkdir -p "$TMP/certs" "$TMP/keys"
-  find "$TMP/files" -type f -size -200k ! -iname '*.pfx' ! -iname '*.p12' ! -iname '*.jks' -print0 > "$TMP/list"
+  find "$TMP/files" -type f -size -200k ! -iname '*.pfx' ! -iname '*.p12' ! -iname '*.jks' ! -iname '*.zip' ! -iname '*.done' -print0 > "$TMP/list"
   local f n=0
   while IFS= read -r -d '' f; do
     n=$((n + 1))
@@ -148,10 +169,29 @@ collect() {
   done < "$TMP/list"
 }
 
-ask_key_password() {
-  [ -n "${KEYPW+x}" ] && return
-  read -rsp "Certificate password (hidden): " KEYPW; echo
-  export KEYPW
+# 인증서 비밀번호(KEYPW)가 필요한 명령을 실행한다. 화면에 안 보여 잘못 치기 쉬우므로 세 번까지 다시 묻는다.
+with_password() { # with_password NAME COMMAND...
+  local name=$1 try
+  shift
+  if [ -n "${KEYPW+x}" ] && "$@"; then return 0; fi
+  for try in 1 2 3; do
+    read -rsp "Certificate password for $name (hidden): " KEYPW; echo
+    export KEYPW
+    if "$@"; then return 0; fi
+    echo "Could not open it. Check the password."
+  done
+  unset KEYPW
+  return 1
+}
+
+open_key() { # 오래된 암호 방식으로 잠긴 키는 legacy 모듈이 있어야 열린다.
+  openssl pkey -in "$1" -passin env:KEYPW -out "$1.plain" 2> /dev/null \
+    || openssl pkey -provider legacy -provider default -in "$1" -passin env:KEYPW -out "$1.plain" 2> /dev/null
+}
+
+open_pfx() {
+  openssl pkcs12 -in "$1" -passin env:KEYPW -nodes -out "$1.pem" 2> /dev/null \
+    || openssl pkcs12 -legacy -in "$1" -passin env:KEYPW -nodes -out "$1.pem" 2> /dev/null
 }
 
 pick_key() { # pick_key LEAF -> $TMP/new/privkey.pem
@@ -160,8 +200,7 @@ pick_key() { # pick_key LEAF -> $TMP/new/privkey.pem
   for k in "$TMP"/keys/*.pem; do
     [ -f "$k" ] || continue
     if grep -q ENCRYPTED "$k"; then
-      ask_key_password
-      openssl pkey -in "$k" -passin env:KEYPW -out "$k.plain" 2> /dev/null || continue
+      with_password "the private key" open_key "$k" || continue
       k=$k.plain
     fi
     if [ "$(pub_of_key "$k")" = "$want" ]; then
@@ -186,10 +225,7 @@ pick_leaf() { # 도메인에 맞는 서버 인증서 중 만료가 가장 늦은
 from_pfx() { # PEM 이 없을 때 .pfx/.p12 에서 꺼낸다.
   local p
   while IFS= read -r -d '' p <&3; do   # 비밀번호 입력(표준 입력)과 섞이지 않게 3번으로 읽는다
-    ask_key_password
-    openssl pkcs12 -in "$p" -passin env:KEYPW -nodes -out "$TMP/files/pfx.pem" 2> /dev/null \
-      || openssl pkcs12 -legacy -in "$p" -passin env:KEYPW -nodes -out "$TMP/files/pfx.pem" 2> /dev/null \
-      || continue
+    with_password "$(basename "$p")" open_pfx "$p" || continue
     collect
     return 0
   done 3< <(find "$TMP/files" -type f \( -iname '*.pfx' -o -iname '*.p12' \) -print0)
@@ -288,11 +324,18 @@ cmd_install() {
 
   if [ -z "$src" ]; then
     step "Download"
+    [ ! -s "$SAVED" ] || echo "Press Enter without an address to use the last download."
     read -rp "Download address: " url
-    [[ "$url" == http* ]] || url="https://$url"
-    [[ "$url" == https://* ]] || die "Address must start with https://"
-    curl -fsSL --proto '=https' --max-time 60 -o "$TMP/cert.zip" "$url" || die "Download failed. Check the address."
-    src=$TMP/cert.zip
+    if [ -z "$url" ] && [ -s "$SAVED" ]; then
+      echo "Using the last download."
+    else
+      [[ "$url" == http* ]] || url="https://$url"
+      [[ "$url" == https://* ]] || die "Address must start with https://"
+      curl -fsSL --proto '=https' --max-time 60 -o "$TMP/cert.zip" "$url" || die "Download failed. Check the address."
+      [ "$(head -c 2 "$TMP/cert.zip")" = PK ] || die "This is not a zip file. The address may be wrong or needs a browser."
+      install -m 600 "$TMP/cert.zip" "$SAVED"
+    fi
+    src=$SAVED
   fi
 
   step "Reading the certificate"
@@ -317,6 +360,7 @@ cmd_install() {
   install -m 600 "$TMP/new/fullchain.pem" "$TMP/new/privkey.pem" "$new_dir/"
   switch_to "$new_dir"
   point "$new_dir" "$SCHOOL_DIR"
+  rm -f "$SAVED"
   # 새것과 바로 전 것만 남긴다.
   local d
   for d in "$SCHOOL_DIR"-*; do
