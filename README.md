@@ -101,6 +101,18 @@ bash deploy/wscan-fix.sh
 - 앱 빌드·재시작 → nginx 모듈 설치·설정 교체 → 인증서를 RSA 2048비트로 재발급(이미 RSA면 건너뜀) → 실제 주소 확인 순서로 진행하고, 항목별로 `[통과]`/`[실패]`를 출력합니다.
 - 기존 nginx 설정은 `~/computingcommons-nginx-backup-날짜-시각/`에 백업되고, `nginx -t`가 실패하면 자동으로 되돌립니다. 지금 쓰는 인증서 경로는 새 설정에도 유지됩니다.
 
+### 학교 인증서 설치
+학교 인증서를 기본으로 쓰고, 만료 7일 전이 되면 Let's Encrypt(자동 갱신) 인증서로 넘어가게 하는 스크립트입니다.
+학교에서 새 인증서 메일이 올 때마다 서버에서 한 번 실행합니다.
+```bash
+git pull
+sudo bash deploy/cert.sh install
+```
+- 메일의 다운로드 주소, zip 비밀번호, (묻는 경우) 인증서 비밀번호를 차례로 입력하고, 마지막에 `ALL OK`가 나오면 끝입니다.
+- 개인키·도메인·만료일·키 길이·체인을 먼저 검사하며, 맞지 않으면 쓰던 인증서를 그대로 둡니다.
+- 상태 확인 `sudo cert.sh status`, 예비로 전환 `sudo cert.sh backup`, 학교 것으로 전환 `sudo cert.sh school`
+- 인증서, 개인키, 비밀번호, 다운로드 주소는 저장소에 올리지 마세요. 자동 갱신을 위해 80 포트는 계속 열어 둡니다.
+
 ### 점검
 - 로그: `npx pm2 logs computingcommons`
 - 기부 폼 테스트 후 시트에 줄이 추가되는지, `data/donations.jsonl`에 기록되는지 확인
